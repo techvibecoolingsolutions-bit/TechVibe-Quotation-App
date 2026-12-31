@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TechVibe Quotation Maker</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:#061a36;
+  color:#fff;
+  padding:15px;
+}
+.app{max-width:850px;margin:auto}
+h1{text-align:center;color:#55c9ff}
+.subtitle{text-align:center;color:#b8d9ee}
+.panel{
+  background:#102b4d;
+  border:1px solid #24577e;
+  border-radius:12px;
+  padding:18px;
+  margin:15px 0;
+}
+label{display:block;margin:10px 0 5px;color:#bfeaff}
+input,textarea{
+  width:100%;
+  padding:11px;
+  border-radius:6px;
+  border:1px solid #789ab8;
+  font-size:15px;
+}
+textarea{resize:vertical}
+button{
+  border:0;
+  border-radius:7px;
+  padding:12px 16px;
+  margin:5px 3px;
+  background:#159ddd;
+  color:white;
+  font-weight:bold;
+  cursor:pointer;
+}
+button.orange{background:#f07828}
+button.dark{background:#344c66}
+table{width:100%;border-collapse:collapse;margin-top:12px}
+th,td{padding:7px;border-bottom:1px solid #41617e}
+th{color:#65ceff}
+td input{min-width:65px}
+.total{text-align:right;font-size:18px;line-height:2}
+#grandTotal{color:#ff9b45;font-size:25px;font-weight:bold}
+</style>
+</head>
+
+<body>
+<div class="app">
+
+<h1>❄ TechVibe Cooling Solutions</h1>
+<p class="subtitle">Professional Quotation Maker</p>
+
+<div class="panel">
+<h2>Company Details</h2>
+<strong>TechVibe Cooling Solutions</strong><br>
+Narahenpita, Colombo 5, Sri Lanka<br>
+075 603 1417 | 078 770 8831<br>
+Techvibecoolingsolutions@gmail.com
+</div>
+
+<div class="panel">
+<h2>Quotation Details</h2>
+
+<label>Quotation Number</label>
+<input id="quoteNo" value="TV-001">
+
+<label>Date</label>
+<input id="quoteDate" type="date">
+
+<label>Customer Name</label>
+<input id="customer" placeholder="Customer name">
+
+<label>Customer Address</label>
+<textarea id="address" rows="2" placeholder="Customer address"></textarea>
+
+<label>Customer Contact Number</label>
+<input id="phone" placeholder="Phone number">
+</div>
+
+<div class="panel">
+<h2>Items / Services</h2>
+
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Qty</th>
+<th>Unit Price (LKR)</th>
+<th>Total</th>
+<th></th>
+</tr>
+</thead>
+<tbody id="items"></tbody>
+</table>
+
+<button onclick="addItem()">+ Add Item</button>
+
+<div class="total">
+Subtotal: LKR <span id="subtotal">0.00</span><br>
+Discount: LKR <input id="discount" type="number" value="0" min="0" style="width:110px;display:inline-block" oninput="calculate()"><br>
+Grand Total: <span id="grandTotal">LKR 0.00</span>
+</div>
+</div>
+
+<div class="panel">
+<h2>Terms & Conditions</h2>
+<textarea id="terms" rows="4">Quotation validity: 14 days.
+Work will be carried out after customer approval.
+</textarea>
+</div>
+
+<div class="panel" style="text-align:center">
+<button onclick="window.print()">Print / Save PDF</button>
+<button class="orange" onclick="shareWhatsApp()">Share WhatsApp</button>
+<button class="dark" onclick="location.reload()">New Quotation</button>
+</div>
+
+</div>
+
+<script>
+const money = n => Number(n || 0).toLocaleString(
+  "en-LK",{minimumFractionDigits:2,maximumFractionDigits:2}
+);
+
+function addItem(){
+ const row=document.createElement("tr");
+ row.innerHTML=`
+ <td><input class="desc" placeholder="Service / Item"></td>
+ <td><input class="qty" type="number" min="0" value="1"></td>
+ <td><input class="price" type="number" min="0" value="0"></td>
+ <td class="lineTotal">0.00</td>
+ <td><button class="remove" type="button">X</button></td>`;
+ document.getElementById("items").appendChild(row);
+ row.querySelectorAll("input").forEach(i=>i.addEventListener("input",calculate));
+ row.querySelector(".remove").onclick=()=>{row.remove();calculate()};
+ calculate();
+}
+
+function calculate(){
+ let subtotal=0;
+ document.querySelectorAll("#items tr").forEach(row=>{
+  const qty=Number(row.querySelector(".qty").value)||0;
+  const price=Number(row.querySelector(".price").value)||0;
+  const total=qty*price;
+  row.querySelector(".lineTotal").textContent=money(total);
+  subtotal+=total;
+ });
+ const discount=Math.max(0,Number(document.getElementById("discount").value)||0);
+ document.getElementById("subtotal").textContent=money(subtotal);
+ document.getElementById("grandTotal").textContent="LKR "+money(Math.max(0,subtotal-discount));
+}
+
+function shareWhatsApp(){
+ const customer=document.getElementById("customer").value;
+ const quote=document.getElementById("quoteNo").value;
+ const total=document.getElementById("grandTotal").textContent;
+ const message=`TechVibe Cooling Solutions\nQuotation: ${quote}\nCustomer: ${customer}\nGrand Total: ${total}\nThank you!`;
+ window.open("https://wa.me/?text="+encodeURIComponent(message),"_blank");
+}
+
+document.getElementById("quoteDate").value=
+ new Date().toISOString().slice(0,10);
+
+addItem();
+</script>
+
+<style>
+@media print{
+ @page{size:A4;margin:12mm}
+ body{background:white;color:#111;padding:0}
+ .app{max-width:none}
+ h1{color:#123b60}
+ .subtitle{color:#333}
+ .panel{
+  background:white;color:#111;border:1px solid #ccc;
+  break-inside:avoid;margin:10px 0;padding:12px;
+ }
+ label{color:#333}
+ input,textarea{
+  border:0;padding:3px;background:transparent;color:#111;
+ }
+ button{display:none}
+ th{color:#123b60}
+ td,th{border-bottom:1px solid #ccc}
+ #grandTotal{color:#111}
+}
+</style>
+
+</body>
+</html>
